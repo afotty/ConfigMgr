@@ -1,4 +1,4 @@
-# ConfMgr — База знаний и документация SCCM (MECM)
+# ConfMgr — База знаний и документация SCCM (ConfigMgr)
 
 Обезличенный репозиторий с шаблонами паспортов приложений, регламентами развертывания (Runbooks) и руководствами по устранению неполадок (Troubleshooting Guides) для Microsoft Configuration Manager.
 
