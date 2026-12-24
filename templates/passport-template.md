@@ -21,7 +21,9 @@
 * **Видимость окна установки:** `<Hidden | Normal>`
 * **Максимальное время выполнения (мин):** `120`
 
-### Команды установки и удаления
+### Команды установки, удаления и восстановления
+> **Стандарт оформления:** Для всех новых пакетов обязательно заполнение всех трёх строк (`Install`, `Uninstall`, `Repair`), а также включение опции **«Allow end users to attempt to repair this application»** в настройках развертывания (Deployment Settings), чтобы в Центре ПО (Software Center) после установки были активны кнопки **«Удалить»** и **«Восстановить»**. *(В legacy-пакетах допускается наличие только `Install program`).*
+
 * **Установка (Install program):**
   ```cmd
   msiexec.exe /i "<installer.msi>" /qn /norestart ALLUSERS=1 /L*v "%WINDIR%\Logs\Software\<AppName>_Install.log"
@@ -30,6 +32,11 @@
   ```cmd
   msiexec.exe /x "{XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX}" /qn /norestart /L*v "%WINDIR%\Logs\Software\<AppName>_Uninstall.log"
   ```
+* **Восстановление (Repair program):**
+  ```cmd
+  msiexec.exe /fa "<installer.msi>" /qn /norestart /L*v "%WINDIR%\Logs\Software\<AppName>_Repair.log"
+  ```
+
 
 ## 4. Правила обнаружения (Detection Method)
 * **Метод проверки:** `<Windows Installer (Product Code) | Registry | File System | PowerShell Script>`
