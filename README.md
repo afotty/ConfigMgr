@@ -7,12 +7,17 @@
 * **`templates/`** — стандартизированные шаблоны проектной и эксплуатационной документации:
   * [`passport-template.md`](templates/passport-template.md) — обезличенный шаблон паспорта приложения SCCM (MSI / EXE).
   * [`passport-psadt-template.md`](templates/passport-psadt-template.md) — шаблон паспорта для сложных установок на базе PSAppDeployToolkit (PSADT).
+    
 * **`examples/`** — эталонные заполненные примеры документации:
-  * [`passport-7zip-x64.md`](examples/passport-7zip-x64.md) — пример заполненного паспорта приложения (7-Zip x64).
+  * [`passport-7zip-x64.md`](examples/passport-7zip-x64.md) — пример заполненного паспорта приложения (7-Zip x64, MSI).
+  * [`passport-yandex-browser-psadt.md`](examples/passport-yandex-browser-psadt.md) — пример паспорта для PSADT v4 + нативного MSI с единым каталогом контента (Yandex Browser Корпоративный).
+
 * **`runbooks/`** — пошаговые регламенты и инструкции по администрированию:
   * [`runbook-sccm.md`](runbooks/runbook-sccm.md) — типовой порядок развертывания ПО и работы с коллекциями.
+    
 * **`troubleshooting/`** — база знаний по диагностике и решению проблем (TSG):
   * [`tsg-packaging.md`](troubleshooting/tsg-packaging.md) — гайд по отладке пакетов, проверке правил детекции и анализу клиентских логов.
+    
 * **`scripts/`** — служебные обезличенные PowerShell-скрипты:
   * [`Detect-Application.ps1`](scripts/Detect-Application.ps1) — универсальный шаблон скрипта обнаружения (Detection Method) по реестру.
   * [`Clear-CCMCache.ps1`](scripts/Clear-CCMCache.ps1) — безопасная очистка локального кэша клиента (`ccmcache`) через COM-объект.
