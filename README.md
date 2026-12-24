@@ -11,6 +11,8 @@
 * **`examples/`** — эталонные заполненные примеры документации:
   * [`passport-7zip-x64.md`](examples/passport-7zip-x64.md) — пример заполненного паспорта приложения (7-Zip x64, MSI).
   * [`passport-yandex-browser-psadt.md`](examples/passport-yandex-browser-psadt.md) — пример паспорта для PSADT v4 + нативного MSI с единым каталогом контента (Yandex Browser Корпоративный).
+  * [`passport-powerbi-desktop.md`](examples/passport-powerbi-desktop.md) — пример паспорта для EXE-установщика с логированием в `%WINDIR%\CCM\Logs\` (MS Power BI Desktop).
+  * [`passport-winrar-x64.md`](examples/passport-winrar-x64.md) — пример паспорта для EXE с двумя Deployment Type: установка + активация через PowerShell (WinRAR x64).
 
 * **`runbooks/`** — пошаговые регламенты и инструкции по администрированию:
   * [`runbook-sccm.md`](runbooks/runbook-sccm.md) — типовой порядок развертывания ПО и работы с коллекциями.
