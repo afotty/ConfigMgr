@@ -1,0 +1,94 @@
+# Runbook: Операционные стандарты SCCM (ConfigMgr) и разработка скриптов PowerShell 5.1 ISE
+
+Регламент безопасной эксплуатации производственной среды **SCCM (ConfigMgr)**, стандарты разработки сценариев автоматизации на PowerShell 5.1 ISE и проверенные архитектурные паттерны.
+
+---
+
+## 1. Регламент безопасности и работы в продакшене
+
+1. **Принцип Read-Only по умолчанию:** Любая диагностика начинается строго в режиме чтения. Изменяющие действия (деплои, правка коллекций, реестра, служб или БД) выполняются только после подтверждения на одном пилотном узле.
+2. **Запрет на угадывание схем и путей:** Перед обращением к неизвестным классам WMI/CIM, SQL-таблицам или веткам реестра выполняется интроспекция (`Get-CimClass`, `INFORMATION_SCHEMA.COLUMNS`, `Test-Path`).
+3. **Запрет массовых SPN-запросов:** Категорически запрещены массовые запросы `setspn -Q` / `setspn -F` по домену (вызывают срабатывание правил детектирования Kerberoasting в SIEM).
+4. **Контроль исключений (`Exclude`-коллекции):** Перед автоматической перезагрузкой серверов обязательна сверка целевого списка с коллекциями исключений (`Exclude from Updates`) и узлами с ручным регламентом обслуживания.
+5. **Оптимальная доставка контента (> 10 МБ):** Для распространения дистрибутивов размером более 10 МБ используется штатный `ccmcache` / Distribution Point либо параллельное копирование по SMB в `RunspacePool` (вместо медленного `Copy-Item -ToSession`).
+
+---
+
+## 2. Стандарты разработки PowerShell 5.1 ISE
+
+* **Кодировка и ширина строк:** В начале скрипта задаётся `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8`. Максимальная ширина любой строки — **80–85 символов** (без горизонтального скролла в ISE).
+* **Перенос длинных команд:** Выполняется исключительно через **Splatting (`@Params`)**. Использование символов переноса строки (бэктиков `` ` ``) запрещено.
+* **Компактный синтаксис и производительность:** Используются быстрые методы коллекций `@(...).Where{...}`, `.ForEach{...}` и `[Array]::Sort()` вместо конвейерных командлетов там, где важна скорость. Фигурные скобки пишутся без пробелов внутри (`if ($Ok) {код}`).
+* **Провайдер `CMSite` и префикс `FileSystem::`:** При работе из контекста диска сайта (`<SiteCode>:`) все локальные и сетевые пути указываются с префиксом `FileSystem::` (например, `FileSystem::\\<SRV-FILESHARE>\Share\`). Внутри удалённых сессий используется `Registry::HKEY_LOCAL_MACHINE\`.
+* **Современный CIM без устаревшего WMI:** Строго `Get-CimInstance` и `Invoke-CimMethod`. Использование `Get-WmiObject` и `Win32_Product` запрещено.
+* **Безопасный перезапуск агента `CcmExec`:** Вместо `Stop-Service` / `Restart-Service` (риск зависания в `StopPending`) используется принудительное завершение процесса `taskkill.exe /F /IM CcmExec.exe` с последующим `Start-Service CcmExec`.
+* **Асинхронный сетевой опрос:** Доступность порта WinRM (`TCP 5985`) проверяется быстрым `System.Net.Sockets.TcpClient` с таймаутом 200 мс, а параллельный опрос выполняется через `RunspacePool` с контролем таймаута и индикацией `Write-Progress`.
+* **Единый канал вывода:** За один прогон используется строго один канал вывода — компактная таблица в консоль (`ft -a` / `fl *`), интерактивное окно `Out-GridView` (`ogv`) или экспорт CSV в сетевую папку с копированием пути в буфер (`Set-Clipboard`).
+
+---
+
+## 3. Эталонный 4-этапный шаблон обновления ПО на серверах с активными сессиями
+
+Применяется на терминальных серверах (RDS) для корректного завершения пользовательских приложений перед обновлением:
+
+```powershell
+# 1/4 Подготовка и копирование установщика
+\$Sessions = New-PSSession -ComputerName TargetServers -Credential Cred -ThrottleLimit 8 -EA 0
+Invoke-Command -Session \$Sessions -ScriptBlock {
+    New-Item -Path 'C:\Windows\Temp\App_Install' -ItemType Directory -Force | Out-Null
+}
+\(Sessions.ForEach{\)CopyParams = @{
+        LiteralPath = 'FileSystem::\\<SRV-FILESHARE>\Sources\$\Apps\<App>\setup.exe'
+        Destination = 'C:\Windows\Temp\App_Install\'
+        ToSession   = \$_
+        Force       = \$true
+    }
+    Copy-Item @CopyParams
+}
+
+# 2/4 Уведомление активных пользовательских сессий через msg.exe (10 минут)
+\$AlertParams = @{
+    Session = \$Sessions; ThrottleLimit = 8
+    ScriptBlock = {
+        \$Text = 'Внимание! Через 10 минут приложение будет закрыто для планового обновления. Сохраните данные!'
+        \$SessIds = @(Get-CimInstance Win32_Process -Filter "Name='app.exe'" -EA 0).SessionId | Select-Object -Unique
+        \$SessIds.ForEach{
+            Start-Process -FilePath 'msg.exe' -ArgumentList "\$_ /TIME:600 `"$Text`"" -NoNewWindow -Wait
+        }
+    }
+}
+Invoke-Command @AlertParams | Out-Null
+
+# 3/4 Технологическое ожидание (600 сек) с прогресс-баром
+600..1 | ForEach-Object {
+    \(Left = [TimeSpan]::FromSeconds(\)_).ToString('mm\:ss')
+    Write-Progress -Activity 'Ожидание сохранения данных пользователями' -Status "Осталось: Left" -PercentComplete ((600 - _) / 6)
+    Start-Sleep -Seconds 1
+}
+Write-Progress -Activity 'Ожидание сохранения данных пользователями' -Completed
+
+# 4/4 Завершение процессов, установка обновления и очистка временных файлов
+\$InstallParams = @{
+    Session = \$Sessions; ThrottleLimit = 8
+    ScriptBlock = {
+        @(Get-CimInstance Win32_Process -Filter "Name='app.exe'" -EA 0).ForEach{
+            Invoke-CimMethod -InputObject \$_ -MethodName 'Terminate' -EA 0 | Out-Null
+        }
+        Start-Sleep -Seconds 3
+        \$Proc = Start-Process -FilePath 'C:\Windows\Temp\App_Install\setup.exe' -ArgumentList '/VERYSILENT /NORESTART' -Wait -PassThru
+        Remove-Item -Path 'C:\Windows\Temp\App_Install' -Recurse -Force -EA 0
+        [PSCustomObject]@{ Server = env:COMPUTERNAME; ExitCode = Proc.ExitCode }
+    }
+}
+\$Result = Invoke-Command @InstallParams
+Remove-PSSession \$Sessions
+```
+
+---
+
+## 4. Обход ошибки Kerberos SPN (`0x80090322`) и перенос цепи сертификатов по DCOM
+
+На серверах с веб-службами (IIS), где SPN `HTTP/<Server>` привязан к сервисной учётной записи, WinRM по Kerberos возвращает `0x80090322 (SEC_E_WRONG_PRINCIPAL)`. В таких случаях используется подключение по протоколу **DCOM** (`New-CimSessionOption -Protocol Dcom`) и прямой доступ к реестру через `StdRegProv` (в обход ограничения UAC на удалённый токен):
+
+* **Перезагрузка узла через RPC:** `shutdown.exe /r /f /t 0 /m \\<SERVER>`
+* **Перенос корневых (`Root`) и промежуточных (`CA`) сертификатов:** При сбоях проверки цифровой подписи инсталляторов (например, код `402` или `MSI 1603`) с эталонного сервера извлекается полная цепь доверия (`System.Security.Cryptography.X509Certificates.X509Chain`) и записывается через `StdRegProv.CreateKey` + `SetBinaryValue` в ветки `SOFTWARE\Microsoft\SystemCertificates\Root\Certificates\<Thumbprint>` и `CA\Certificates\<Thumbprint>` с системным заголовком Blob (`uint32 32`, `uint32 1`, `uint32 RawData.Length`, `byte[] RawData`).
