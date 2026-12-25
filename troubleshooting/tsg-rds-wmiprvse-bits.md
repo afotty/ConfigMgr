@@ -25,11 +25,11 @@ Invoke-Command -ComputerName '<RDS_SERVER>' -ScriptBlock {
     # 2. Количество экземпляров SCNotification и проверка загрузки DLL СКЗИ в WmiPrvSE:
     Write-Host "Экземпляров SCNotification: @(Get-Process SCNotification -EA 0).Count"
     Get-Process wmiprvse -EA 0 | ForEach-Object {
-        \$CryptoDlls = \(_.Modules \vert{} Where-Object {\)_.FileName -match 'Crypto Pro' }
+        $CryptoDlls = $_.Modules | Where-Object { $_.FileName -match 'Crypto Pro' }
         [PSCustomObject]@{
-            PID             = \$_.Id
-            CPU_Sec         = [math]::Round(\$_.CPU, 1)
-            CryptoProLoaded = (\$CryptoDlls.Count -gt 0)
+            PID             = $_.Id
+            CPU_Sec         = [math]::Round($_.CPU, 1)
+            CryptoProLoaded = ($CryptoDlls.Count -gt 0)
         }
     }
 }
@@ -40,18 +40,21 @@ Invoke-Command -ComputerName '<RDS_SERVER>' -ScriptBlock {
    ```powershell
    Invoke-Command -ComputerName '<RDS_SERVER>' -ScriptBlock {
        # 1. Увеличение квот __ProviderHostQuotaConfiguration:
-       \$Quota = Get-CimInstance -Namespace 'root' -ClassName '__ProviderHostQuotaConfiguration'
-       \(Quota.ThreadsPerHost       = 1024\)Quota.MemoryPerHost        = 2147483648  # 2 GB
-       \$Quota.MemoryAllHosts       = 4294967296  # 4 GB
-       \(Quota.HandlesPerHost       = 8192\)Quota.ProcessLimitAllHosts = 64
-       Set-CimInstance -InputObject \$Quota
+       $Quota = Get-CimInstance -Namespace 'root' -ClassName '__ProviderHostQuotaConfiguration'
+       $Quota.ThreadsPerHost       = 1024
+       $Quota.MemoryPerHost        = 2147483648  # 2 GB
+       $Quota.MemoryAllHosts       = 4294967296  # 4 GB
+       $Quota.HandlesPerHost       = 8192
+       $Quota.ProcessLimitAllHosts = 64
+       Set-CimInstance -InputObject $Quota
 
        # 2. Добавление wmiprvse.exe в ExcludedApps КриптоПро AppCompat:
-       \$AppCompatPath = 'Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Crypto Pro\Cryptography\CurrentVersion\AppCompat'
-       if (Test-Path \$AppCompatPath) {
-           Excluded = (Get-ItemProperty -Path AppCompatPath -Name 'ExcludedApps' -EA 0).ExcludedApps
-           if (\(Excluded -notcontains 'wmiprvse.exe') {\)NewExcluded = @(\(Excluded) + 'wmiprvse.exe' \vert{} Where-Object {\)_ }
-               Set-ItemProperty -Path AppCompatPath -Name 'ExcludedApps' -Value NewExcluded -Type MultiString
+       $AppCompatPath = 'Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Crypto Pro\Cryptography\CurrentVersion\AppCompat'
+       if (Test-Path $AppCompatPath) {
+           $Excluded = (Get-ItemProperty -Path $AppCompatPath -Name 'ExcludedApps' -EA 0).ExcludedApps
+           if ($Excluded -notcontains 'wmiprvse.exe') {
+               $NewExcluded = @($Excluded) + 'wmiprvse.exe' | Where-Object { $_ }
+               Set-ItemProperty -Path $AppCompatPath -Name 'ExcludedApps' -Value $NewExcluded -Type MultiString
            }
        }
    }
@@ -76,15 +79,15 @@ Invoke-Command -ComputerName '<RDS_SERVER>' -ScriptBlock {
     Get-BitsTransfer -AllUsers | Select-Object DisplayName, JobState, BytesTransferred, BytesTotal
 
     # Удаление ТОЛЬКО заданий телеметрии Яндекс Браузера (не затрагивая CCMDTS Job):
-    Get-BitsTransfer -AllUsers | Where-Object { \$_.DisplayName -like 'Yandex browser*' } | Remove-BitsTransfer
+    Get-BitsTransfer -AllUsers | Where-Object { $_.DisplayName -like 'Yandex browser*' } | Remove-BitsTransfer
 
     # Перезапуск связки BITS и CcmExec для восстановления callback-синхронизации:
     Restart-Service -Name 'BITS' -Force
-    taskkill.exe /F /IM CcmExec.exe 2>\$null
+    taskkill.exe /F /IM CcmExec.exe 2>$null
     Start-Sleep -Seconds 3
     Start-Service -Name 'CcmExec'
     Start-Sleep -Seconds 5
-    Get-BitsTransfer -AllUsers | Where-Object { \$_.DisplayName -eq 'CCMDTS Job' } | Resume-BitsTransfer -Asynchronous -EA 0
+    Get-BitsTransfer -AllUsers | Where-Object { $_.DisplayName -eq 'CCMDTS Job' } | Resume-BitsTransfer -Asynchronous -EA 0
 }
 ```
 
