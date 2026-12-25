@@ -1,25 +1,30 @@
-# ConfigMgr — База знаний и документация SCCM (ConfigMgr)
+# ConfigMgr — База знаний, ранбуки и документация SCCM (ConfigMgr)
 
-Обезличенный репозиторий с шаблонами паспортов приложений, регламентами развертывания (Runbooks), примерами, скриптами и руководствами по устранению неполадок (Troubleshooting Guides) для Microsoft Configuration Manager.
+Обезличенный репозиторий с шаблонами паспортов приложений, эталонными примерами упаковки, операционными регламентами (Runbooks), руководствами по устранению неполадок (Troubleshooting Guides) и PowerShell-скриптами для **Microsoft Configuration Manager**.
 
 ## 📂 Структура репозитория
 
 * **`templates/`** — стандартизированные шаблоны проектной и эксплуатационной документации:
-  * [`passport-template.md`](templates/passport-template.md) — обезличенный шаблон паспорта приложения SCCM (MSI / EXE).
+  * [`passport-template.md`](templates/passport-template.md) — обезличенный шаблон паспорта приложения SCCM (MSI / EXE, стандарт трёх команд `Install`, `Uninstall`, `Repair`).
   * [`passport-psadt-template.md`](templates/passport-psadt-template.md) — шаблон паспорта для сложных установок на базе PSAppDeployToolkit (PSADT).
-    
-* **`examples/`** — эталонные заполненные примеры документации:
-  * [`passport-7zip-x64.md`](examples/passport-7zip-x64.md) — пример заполненного паспорта приложения (7-Zip x64, MSI).
-  * [`passport-yandex-browser-psadt.md`](examples/passport-yandex-browser-psadt.md) — пример паспорта для PSADT v4 + нативного MSI с единым каталогом контента (Yandex Browser Корпоративный).
-  * [`passport-powerbi-desktop.md`](examples/passport-powerbi-desktop.md) — пример паспорта для EXE-установщика с логированием в `%WINDIR%\CCM\Logs\` (MS Power BI Desktop).
-  * [`passport-winrar-x64.md`](examples/passport-winrar-x64.md) — пример паспорта для EXE с двумя Deployment Type: установка + активация через PowerShell (WinRAR x64).
-
+* **`examples/`** — эталонные заполненные примеры паспортов приложений:
+  * [`passport-7zip-x64.md`](examples/passport-7zip-x64.md) — классический MSI-дистрибутив (7-Zip x64).
+  * [`passport-yandex-browser-psadt.md`](examples/passport-yandex-browser-psadt.md) — гибридная схема PSADT v4 + нативный MSI с единым каталогом контента (Yandex Browser Корпоративный).
+  * [`passport-powerbi-desktop.md`](examples/passport-powerbi-desktop.md) — регулярно обновляемый EXE (WiX Burn) с `ACCEPT_EULA=1` и логами в `%WINDIR%\CCM\Logs\` (MS Power BI Desktop).
+  * [`passport-winrar-x64.md`](examples/passport-winrar-x64.md) — EXE с двумя Deployment Type: установка + пост-установочная активация через PowerShell (WinRAR x64).
 * **`runbooks/`** — пошаговые регламенты и инструкции по администрированию:
+  * [`sccm-operations-standards.md`](runbooks/sccm-operations-standards.md) — операционные стандарты эксплуатации SCCM, правила разработки под PowerShell 5.1 ISE, 4-этапный шаблон обновления с `msg.exe` и обход SPN по DCOM.
   * [`runbook-sccm.md`](runbooks/runbook-sccm.md) — типовой порядок развертывания ПО и работы с коллекциями.
-    
-* **`troubleshooting/`** — база знаний по диагностике и решению проблем (TSG):
+  * [`oob-updates-wsus-import.md`](runbooks/oob-updates-wsus-import.md) — ручной импорт внеплановых обновлений (Out-of-Band, OOB) во WSUS и SCCM в закрытых контурах.
+  * [`office-2024-ltsc-offline-update.md`](runbooks/office-2024-ltsc-offline-update.md) — установка и принудительное обновление Office 2024 LTSC через ODT и Click-to-Run.
+  * [`compliance-baseline-deployment.md`](runbooks/compliance-baseline-deployment.md) — пошаговое создание и развертывание Configuration Item и Configuration Baseline.
+* **`troubleshooting/`** — база знаний по диагностике и решению сбоев (TSG):
+  * [`tsg-updates-inprogress-error.md`](troubleshooting/tsg-updates-inprogress-error.md) — диагностика и устранение сбоев Software Updates (`In Progress` и `Error`: `0x87D00324`, `0x87D00664`, `0x80240034`, `0x800F0922`, справочник триггеров).
+  * [`tsg-updates-unknown.md`](troubleshooting/tsg-updates-unknown.md) — WQL-коллекция и пошаговое лечение статуса `Unknown` в развертываниях обновлений ПО (`CIDownloader`, `ResetPolicy`, `SoftwareDistribution`).
+  * [`tsg-state-system-error-620.md`](troubleshooting/tsg-state-system-error-620.md) — устранение критической ошибки `SMS_STATE_SYSTEM` Message ID 620 / SQL Error 515 (`spOfficeAddinSummaryTask`).
+  * [`tsg-rds-wmiprvse-bits.md`](troubleshooting/tsg-rds-wmiprvse-bits.md) — оптимизация RDS-серверов под SCCM: снижение нагрузки `WmiPrvSE.exe` (квоты WMI + КриптоПро + `SCNotification`) и устранение лимита очереди BITS (`Event ID 16400`).
   * [`tsg-packaging.md`](troubleshooting/tsg-packaging.md) — гайд по отладке пакетов, проверке правил детекции и анализу клиентских логов.
-    
+  * [`tsg-ssrs-exchange-smtp.md`](troubleshooting/tsg-ssrs-exchange-smtp.md) — устранение ошибок SMTP/TLS (`SslProtocolType`) в Power BI Report Server / SSRS и Back Pressure / `mail.que` в MS Exchange Transport.
 * **`scripts/`** — служебные обезличенные PowerShell-скрипты:
   * [`Detect-Application.ps1`](scripts/Detect-Application.ps1) — универсальный шаблон скрипта обнаружения (Detection Method) по реестру.
   * [`Clear-CCMCache.ps1`](scripts/Clear-CCMCache.ps1) — безопасная очистка локального кэша клиента (`ccmcache`) через COM-объект.
@@ -29,6 +34,6 @@
 ## 🔒 Политика безопасности и обезличивания
 
 Репозиторий является **публичным (`Public`)**. Перед публикацией любых материалов проводится обязательная санитизация данных. Запрещено размещать:
-* Реальные имена серверов, контроллеров домена, точек распространения (DP) и сайтов (используются плейсхолдеры вида `SRV-SCCM-01`, `SITE-CODE`).
-* Внутренние доменные имена, IP-адреса и сетевые UNC-пути (`\\fileserver\share$`).
+* Реальные имена серверов, контроллеров домена, точек распространения (DP) и коды сайтов (используются плейсхолдеры вида `<SRV-SCCM01>`, `<SiteCode>`).
+* Внутренние доменные имена, IP-адреса и сетевые UNC-пути (`\\<SRV-FILESHARE>\Sources$`).
 * Учетные записи, сервисные аккаунты, идентификаторы внутренних заявок и персональные данные.
