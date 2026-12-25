@@ -1,4 +1,4 @@
-# Troubleshooting Guide (TSG): Ошибки SMTP/TLS в Power BI Report Server (SSRS) и очереди MS Exchange Transport
+﻿# Troubleshooting Guide (TSG): Ошибки SMTP/TLS в Power BI Report Server (SSRS) и очереди MS Exchange Transport
 
 Практическое руководство по диагностике и устранению двух инфраструктурных проблем в почтовом и отчётном контурах:
 1. Сбой отправки e-mail подписок в **Power BI Report Server / SSRS** из-за устаревших настроек TLS в .NET Framework (`SslProtocolType`).
@@ -20,15 +20,15 @@
 
 ```powershell
 # 1. Включение системных версий TLS (1.2 / 1.3) в ветках .NET Framework (x64 и WOW6432Node):
-\$NetPaths = @(
+$NetPaths = @(
     'Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\.NETFramework\v4.0.30319',
     'Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Microsoft\.NETFramework\v4.0.30319'
 )
 
-foreach (Path in NetPaths) {
-    if (-not (Test-Path Path)) New-Item -Path Path -Force | Out-Null }
-    New-ItemProperty -Path \$Path -Name 'SchUseStrongCrypto' -Value 1 -PropertyType DWord -Force | Out-Null
-    New-ItemProperty -Path \$Path -Name 'SystemDefaultTlsVersions' -Value 1 -PropertyType DWord -Force | Out-Null
+foreach ($Path in $NetPaths) {
+    if (-not (Test-Path $Path)) { New-Item -Path $Path -Force | Out-Null }
+    New-ItemProperty -Path $Path -Name 'SchUseStrongCrypto' -Value 1 -PropertyType DWord -Force | Out-Null
+    New-ItemProperty -Path $Path -Name 'SystemDefaultTlsVersions' -Value 1 -PropertyType DWord -Force | Out-Null
 }
 
 # 2. Перезапуск службы сервера отчётов для применения настроек:
@@ -50,66 +50,68 @@ Restart-Service -Name 'PowerBIReportServer' -Force
 
 ### 2.2. Диагностика нод Exchange DAG (Read-Only в EMS)
 ```powershell
-\(ExServers = Get-ExchangeServer \vert{} Where-Object {\)_.IsMailboxServer } | Sort-Object Name
+$ExServers = Get-ExchangeServer | Where-Object { $_.IsMailboxServer } | Sort-Object Name
 
-\$DagReport = foreach (Srv in ExServers) {
-    Name = Srv.Name
-    Svc = Get-CimInstance -ComputerName Name -ClassName 'Win32_Service' -Filter "Name='MSExchangeTransport'" -EA 0
-    DiskInfo = Invoke-Command -ComputerName Name -ScriptBlock {
-        CfgPath = "env:ExchangeInstallPath\Bin\EdgeTransport.exe.config"
-        [xml]\$Cfg = Get-Content -LiteralPath \(CfgPath -EA 0\)QPath = (\(Cfg.configuration.appSettings.add \vert{} Where-Object {\)_.key -eq 'QueueDatabasePath' }).value
-        \$LPath = (\(Cfg.configuration.appSettings.add \vert{} Where-Object {\)_.key -eq 'QueueDatabaseLoggingPath' }).value
-        Drv = (QPath -split ':')[0] + ':'
-        \(Disk  = Get-CimInstance -ClassName 'Win32_LogicalDisk' -Filter "DeviceID='\)Drv'" -EA 0
+$DagReport = foreach ($Srv in $ExServers) {
+    $Name = $Srv.Name
+    $Svc = Get-CimInstance -ComputerName $Name -ClassName 'Win32_Service' -Filter "Name='MSExchangeTransport'" -EA 0
+    $DiskInfo = Invoke-Command -ComputerName $Name -ScriptBlock {
+        $CfgPath = "$env:ExchangeInstallPath\Bin\EdgeTransport.exe.config"
+        [xml]$Cfg = Get-Content -LiteralPath $CfgPath -EA 0
+        $QPath = ($Cfg.configuration.appSettings.add | Where-Object { $_.key -eq 'QueueDatabasePath' }).value
+        $LPath = ($Cfg.configuration.appSettings.add | Where-Object { $_.key -eq 'QueueDatabaseLoggingPath' }).value
+        $Drv = ($QPath -split ':')[0] + ':'
+        $Disk  = Get-CimInstance -ClassName 'Win32_LogicalDisk' -Filter "DeviceID='$Drv'" -EA 0
         [PSCustomObject]@{
-            MailQueGB = [math]::Round((Get-Item -LiteralPath "\$QPath\mail.que" -EA 0).Length / 1GB, 2)
-            LogsCnt   = @(Get-ChildItem -Path \$LPath -Filter '*.log' -EA 0).Count
-            FreeGB    = if (\(Disk) { [math]::Round(\)Disk.FreeSpace / 1GB, 1) } else { 0 }
+            MailQueGB = [math]::Round((Get-Item -LiteralPath "$QPath\mail.que" -EA 0).Length / 1GB, 2)
+            LogsCnt   = @(Get-ChildItem -Path $LPath -Filter '*.log' -EA 0).Count
+            FreeGB    = if ($Disk) { [math]::Round($Disk.FreeSpace / 1GB, 1) } else { 0 }
         }
     } -EA 0
 
-    \$Queues = @(Get-Queue -Server \(Name -EA 0)\)Poison = (Queues.Where _.Identity -like '*\Poison' } | Measure-Object MessageCount -Sum).Sum
-    \$Active = (Queues.Where _.Identity -notlike '*\Poison' } | Measure-Object MessageCount -Sum).Sum
+    $Queues = @(Get-Queue -Server $Name -EA 0)
+    $Poison = ($Queues.Where{ $_.Identity -like '*\Poison' } | Measure-Object MessageCount -Sum).Sum
+    $Active = ($Queues.Where{ $_.Identity -notlike '*\Poison' } | Measure-Object MessageCount -Sum).Sum
 
     [PSCustomObject]@{
-        Server    = \$Name
-        Transport = if (Svc) Svc.State } else { 'Unreachable' }
-        MailQueGB = if (DiskInfo) DiskInfo.MailQueGB } else { '-' }
-        LogsCnt   = if (DiskInfo) DiskInfo.LogsCnt } else { '-' }
-        FreeGB    = if (DiskInfo) DiskInfo.FreeGB } else { '-' }
-        ActiveMsg = [int]\$Active
-        PoisonMsg = [int]\$Poison
+        Server    = $Name
+        Transport = if ($Svc) { $Svc.State } else { 'Unreachable' }
+        MailQueGB = if ($DiskInfo) { $DiskInfo.MailQueGB } else { '-' }
+        LogsCnt   = if ($DiskInfo) { $DiskInfo.LogsCnt } else { '-' }
+        FreeGB    = if ($DiskInfo) { $DiskInfo.FreeGB } else { '-' }
+        ActiveMsg = [int]$Active
+        PoisonMsg = [int]$Poison
     }
 }
-\$DagReport | ft -a
+$DagReport | ft -a
 ```
 
 ### 2.3. Безопасное пересоздание базы очереди `mail.que` (строго по одной ноде за раз)
 ```powershell
 # Шаг 1. Перевод ноды в режим Draining (слив активных очередей на другие ноды DAG):
-\$Node = '<SRV-EXCH-NODE>'
-Set-ServerComponentState -Identity \$Node -Component HubTransport -State Draining -Requester Maintenance
-Restart-Service -InputObject (Get-Service -ComputerName \$Node -Name 'MSExchangeTransport') -Force
+$Node = '<SRV-EXCH-NODE>'
+Set-ServerComponentState -Identity $Node -Component HubTransport -State Draining -Requester Maintenance
+Restart-Service -InputObject (Get-Service -ComputerName $Node -Name 'MSExchangeTransport') -Force
 
 # Дождаться обнуления всех активных очередей (кроме Poison):
-Get-Queue -Server \$Node | Select-Object Identity, DeliveryType, Status, MessageCount | ft -a
+Get-Queue -Server $Node | Select-Object Identity, DeliveryType, Status, MessageCount | ft -a
 
 # Шаг 2. Остановка службы, переименование папки Queue и создание чистой базы:
-Invoke-Command -ComputerName \$Node -ScriptBlock {
+Invoke-Command -ComputerName $Node -ScriptBlock {
     Stop-Service -Name 'MSExchangeTransport' -Force
     while (Get-Process -Name 'EdgeTransport' -EA 0) { Start-Sleep -Seconds 2 }
 
-    \$QDir      = 'D:\Exchange\TransportRoles\data\Queue'
-    \(BackupDir = "D:\Exchange\TransportRoles\data\Queue_old_\)(Get-Date -Format 'yyyyMMdd_HHmm')"
-    if (Test-Path -LiteralPath \$QDir) {
-        Rename-Item -LiteralPath QDir -NewName (Split-Path BackupDir -Leaf)
+    $QDir      = 'D:\Exchange\TransportRoles\data\Queue'
+    $BackupDir = "D:\Exchange\TransportRoles\data\Queue_old_$(Get-Date -Format 'yyyyMMdd_HHmm')"
+    if (Test-Path -LiteralPath $QDir) {
+        Rename-Item -LiteralPath $QDir -NewName (Split-Path $BackupDir -Leaf)
     }
     Start-Service -Name 'MSExchangeTransport'
 }
 
 # Шаг 3. Возврат ноды в штатный режим (Active):
-Set-ServerComponentState -Identity \$Node -Component HubTransport -State Active -Requester Maintenance
-Restart-Service -InputObject (Get-Service -ComputerName \$Node -Name 'MSExchangeTransport') -Force
+Set-ServerComponentState -Identity $Node -Component HubTransport -State Active -Requester Maintenance
+Restart-Service -InputObject (Get-Service -ComputerName $Node -Name 'MSExchangeTransport') -Force
 ```
 *(После подтверждения стабильной работы в течение 12–24 часов удалите резервный каталог `Queue_old_*`).*
 
