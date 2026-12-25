@@ -23,6 +23,8 @@ Configuration Item содержит логику проверки соответ
    * **Data type:** `Boolean` (логический тип: скрипт возвращает `$true` при соответствии или `$false` при обнаружении проблемы).
    * **Блок Discovery Script:** нажмите **Add Script...**, выберите язык `Windows PowerShell` и вставьте скрипт проверки (должен выводить в `STDOUT` строго `$true` или `$false`).
    * **Блок Remediation Script (optional):** нажмите **Add Script...**, выберите `Windows PowerShell` и вставьте скрипт исправления.
+   * **Обязательное подписание (`AllSigned`):** Перед вставкой в мастер оба скрипта (`.ps1`) предварительно прогоняются через шлюз подписи `\\<SRV-FILESHARE>\Projects\ScriptSigning\IN\` → `OUT\` и вставляются целиком вместе с блоком `# SIG # Begin signature block`.
+
 6. **Вкладка Compliance Rules (правила соответствия):**
    * Нажмите **New...** (откроется окно *Create Rule*).
    * **Name:** `Compliant Rule (Must be True)`.
