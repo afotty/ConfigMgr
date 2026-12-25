@@ -46,9 +46,9 @@ where
 # 1. Сводка статусов по деплойменту (1=Compliant, 2=In Progress, 3=Error, 4=Unknown):
 $AssignmentID = '<AssignmentID>'
 Get-CimInstance -Namespace 'root\SMS\site_<SiteCode>' -ClassName 'SMS_SUMDeploymentAssetDetails' `
-    -Filter "AssignmentID = \$AssignmentID" |
+    -Filter "AssignmentID = $AssignmentID" |
     Group-Object StatusType | Select-Object @{N='Status';E={
-        switch (\$_.Name) { 1 {'Compliant'} 2 {'In Progress'} 3 {'Error'} 4 {'Unknown'} }
+        switch ($_.Name) { 1 {'Compliant'} 2 {'In Progress'} 3 {'Error'} 4 {'Unknown'} }
     }}, Count | ft -a
 
 # 2. Проверка состава SUG на чужую архитектуру, Expired и Superseded пакеты:
@@ -62,17 +62,20 @@ Get-CMSoftwareUpdate -UpdateGroupName '<SUG_NAME>' -Fast |
 Сравнение одного зависшего (`Unknown`) и одного рабочего (`Compliant`) клиента из того же деплоя позволяет за 10 секунд локализовать расхождение по точке WSUS, сборке ОС, GPO или базовым KB:
 
 ```powershell
-\(ProblemHost = '<PROBLEM_HOST>'\)WorkingHost = '<WORKING_HOST>'
+$ProblemHost = '<PROBLEM_HOST>'
+$WorkingHost = '<WORKING_HOST>'
 
-Invoke-Command -ComputerName \$ProblemHost, \(WorkingHost -ScriptBlock {\)US = Get-CimInstance -Namespace 'root\ccm\SoftwareUpdates\WUAHandler' -ClassName 'CCM_UpdateSource' -EA 0
-    \(OS = Get-ItemProperty 'Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion'\)WU = Get-ItemProperty 'Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate' -EA 0
+Invoke-Command -ComputerName $ProblemHost, $WorkingHost -ScriptBlock {
+    $US = Get-CimInstance -Namespace 'root\ccm\SoftwareUpdates\WUAHandler' -ClassName 'CCM_UpdateSource' -EA 0
+    $OS = Get-ItemProperty 'Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
+    $WU = Get-ItemProperty 'Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate' -EA 0
     [PSCustomObject]@{
-        Server          = \$env:COMPUTERNAME
-        OSBuild         = "(OS.CurrentBuild).(OS.UBR)"
-        ContentLocation = \$US.ContentLocation
-        ContentVersion  = \$US.ContentVersion
-        LastScanTime    = \$US.LastScanTime
-        WUServerGPO     = \$WU.WUServer
+        Server          = $env:COMPUTERNAME
+        OSBuild         = "$($OS.CurrentBuild).$($OS.UBR)"
+        ContentLocation = $US.ContentLocation
+        ContentVersion  = $US.ContentVersion
+        LastScanTime    = $US.LastScanTime
+        WUServerGPO     = $WU.WUServer
     }
 } | ft -a
 ```
@@ -100,7 +103,7 @@ Invoke-Command -ComputerName \$ProblemHost, \(WorkingHost -ScriptBlock {\)US = G
 
 ```powershell
 Invoke-Command -ComputerName '<TARGET_HOST>' -ScriptBlock {
-    taskkill.exe /F /IM CcmExec.exe 2>\$null
+    taskkill.exe /F /IM CcmExec.exe 2>$null
     Start-Sleep -Seconds 3
     Remove-Item -Path 'C:\Windows\CCM\CIDownloader\Data\*' -Recurse -Force -EA 0
     Remove-Item -Path 'C:\Windows\CCM\CIDownloader\Staging\*' -Recurse -Force -EA 0
@@ -115,7 +118,7 @@ Invoke-Command -ComputerName '<TARGET_HOST>' -ScriptBlock {
     '{00000000-0000-0000-0000-000000000113}',
     '{00000000-0000-0000-0000-000000000114}',
     '{00000000-0000-0000-0000-000000000108}' | ForEach-Object {
-        Invoke-CimMethod -Namespace 'root\ccm' -ClassName 'SMS_Client' -MethodName 'TriggerSchedule' -Arguments @{ sScheduleID = \$_ } | Out-Null
+        Invoke-CimMethod -Namespace 'root\ccm' -ClassName 'SMS_Client' -MethodName 'TriggerSchedule' -Arguments @{ sScheduleID = $_ } | Out-Null
         Start-Sleep -Seconds 5
     }
 }
