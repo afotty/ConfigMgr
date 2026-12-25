@@ -1,4 +1,4 @@
-﻿# Troubleshooting Guide (TSG): Ошибки SMTP/TLS в Power BI Report Server (SSRS) и очереди MS Exchange Transport
+# Troubleshooting Guide (TSG): Ошибки SMTP/TLS в Power BI Report Server (SSRS) и очереди MS Exchange Transport
 
 Практическое руководство по диагностике и устранению двух инфраструктурных проблем в почтовом и отчётном контурах:
 1. Сбой отправки e-mail подписок в **Power BI Report Server / SSRS** из-за устаревших настроек TLS в .NET Framework (`SslProtocolType`).
