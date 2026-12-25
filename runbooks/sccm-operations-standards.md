@@ -1,4 +1,4 @@
-# Runbook: Операционные стандарты SCCM (ConfigMgr) и разработка скриптов PowerShell 5.1 ISE
+﻿# Runbook: Операционные стандарты SCCM (ConfigMgr) и разработка скриптов PowerShell 5.1 ISE
 
 Регламент безопасной эксплуатации производственной среды **SCCM (ConfigMgr)**, стандарты разработки сценариев автоматизации на PowerShell 5.1 ISE и проверенные архитектурные паттерны.
 
@@ -33,27 +33,28 @@
 
 ```powershell
 # 1/4 Подготовка и копирование установщика
-\$Sessions = New-PSSession -ComputerName TargetServers -Credential Cred -ThrottleLimit 8 -EA 0
-Invoke-Command -Session \$Sessions -ScriptBlock {
+$Sessions = New-PSSession -ComputerName TargetServers -Credential Cred -ThrottleLimit 8 -EA 0
+Invoke-Command -Session $Sessions -ScriptBlock {
     New-Item -Path 'C:\Windows\Temp\App_Install' -ItemType Directory -Force | Out-Null
 }
-\(Sessions.ForEach{\)CopyParams = @{
-        LiteralPath = 'FileSystem::\\<SRV-FILESHARE>\Sources\$\Apps\<App>\setup.exe'
+$Sessions.ForEach{
+    $CopyParams = @{
+        LiteralPath = 'FileSystem::\\<SRV-FILESHARE>\Sources$\Apps\<App>\setup.exe'
         Destination = 'C:\Windows\Temp\App_Install\'
-        ToSession   = \$_
-        Force       = \$true
+        ToSession   = $_
+        Force       = $true
     }
     Copy-Item @CopyParams
 }
 
 # 2/4 Уведомление активных пользовательских сессий через msg.exe (10 минут)
-\$AlertParams = @{
-    Session = \$Sessions; ThrottleLimit = 8
+$AlertParams = @{
+    Session = $Sessions; ThrottleLimit = 8
     ScriptBlock = {
-        \$Text = 'Внимание! Через 10 минут приложение будет закрыто для планового обновления. Сохраните данные!'
-        \$SessIds = @(Get-CimInstance Win32_Process -Filter "Name='app.exe'" -EA 0).SessionId | Select-Object -Unique
-        \$SessIds.ForEach{
-            Start-Process -FilePath 'msg.exe' -ArgumentList "\$_ /TIME:600 `"$Text`"" -NoNewWindow -Wait
+        $Text = 'Внимание! Через 10 минут приложение будет закрыто для планового обновления. Сохраните данные!'
+        $SessIds = @(Get-CimInstance Win32_Process -Filter "Name='app.exe'" -EA 0).SessionId | Select-Object -Unique
+        $SessIds.ForEach{
+            Start-Process -FilePath 'msg.exe' -ArgumentList "$_ /TIME:600 `"$Text`"" -NoNewWindow -Wait
         }
     }
 }
@@ -61,27 +62,27 @@ Invoke-Command @AlertParams | Out-Null
 
 # 3/4 Технологическое ожидание (600 сек) с прогресс-баром
 600..1 | ForEach-Object {
-    \(Left = [TimeSpan]::FromSeconds(\)_).ToString('mm\:ss')
-    Write-Progress -Activity 'Ожидание сохранения данных пользователями' -Status "Осталось: Left" -PercentComplete ((600 - _) / 6)
+    $Left = [TimeSpan]::FromSeconds($_).ToString('mm\:ss')
+    Write-Progress -Activity 'Ожидание сохранения данных пользователями' -Status "Осталось: $Left" -PercentComplete ((600 - $_) / 6)
     Start-Sleep -Seconds 1
 }
 Write-Progress -Activity 'Ожидание сохранения данных пользователями' -Completed
 
 # 4/4 Завершение процессов, установка обновления и очистка временных файлов
-\$InstallParams = @{
-    Session = \$Sessions; ThrottleLimit = 8
+$InstallParams = @{
+    Session = $Sessions; ThrottleLimit = 8
     ScriptBlock = {
         @(Get-CimInstance Win32_Process -Filter "Name='app.exe'" -EA 0).ForEach{
-            Invoke-CimMethod -InputObject \$_ -MethodName 'Terminate' -EA 0 | Out-Null
+            Invoke-CimMethod -InputObject $_ -MethodName 'Terminate' -EA 0 | Out-Null
         }
         Start-Sleep -Seconds 3
-        \$Proc = Start-Process -FilePath 'C:\Windows\Temp\App_Install\setup.exe' -ArgumentList '/VERYSILENT /NORESTART' -Wait -PassThru
+        $Proc = Start-Process -FilePath 'C:\Windows\Temp\App_Install\setup.exe' -ArgumentList '/VERYSILENT /NORESTART' -Wait -PassThru
         Remove-Item -Path 'C:\Windows\Temp\App_Install' -Recurse -Force -EA 0
-        [PSCustomObject]@{ Server = env:COMPUTERNAME; ExitCode = Proc.ExitCode }
+        [PSCustomObject]@{ Server = $env:COMPUTERNAME; ExitCode = $Proc.ExitCode }
     }
 }
-\$Result = Invoke-Command @InstallParams
-Remove-PSSession \$Sessions
+$Result = Invoke-Command @InstallParams
+Remove-PSSession $Sessions
 ```
 
 ---
