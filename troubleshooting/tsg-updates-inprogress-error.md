@@ -67,7 +67,7 @@
       $Updates = @(Get-CimInstance -Namespace 'root\ccm\ClientSDK' -ClassName 'CCM_SoftwareUpdate')
       if ($Updates.Count -gt 0) {
           Invoke-CimMethod -Namespace 'root\ccm\ClientSDK' -ClassName 'CCM_SoftwareUpdatesManager' `
-              -MethodName 'InstallUpdates' -Arguments @{ CCMUpdates = [ciminstance[]]\$Updates } | Out-Null
+              -MethodName 'InstallUpdates' -Arguments @{ CCMUpdates = [ciminstance[]]$Updates } | Out-Null
       }
   }
   ```
@@ -80,9 +80,9 @@
 * **Диагностика на сервере сайта и клиенте:**
   ```powershell
   # 1. Поиск Superseded / Expired обновлений в проблемной SUG на сервере сайта:
-  \$SugName = '<SUG_NAME>'
-  Get-CMSoftwareUpdate -UpdateGroupName \$SugName -Fast |
-      Where-Object { \(_.IsSuperseded -or\)_.IsExpired } |
+  $SugName = '<SUG_NAME>'
+  Get-CMSoftwareUpdate -UpdateGroupName $SugName -Fast |
+      Where-Object { $_.IsSuperseded -or $_.IsExpired } |
       Select-Object ArticleID, LocalizedDisplayName, IsSuperseded, IsExpired
 
   # 2. Проверка установленных KB, WUAHandler.log и CBS.log на клиенте:
