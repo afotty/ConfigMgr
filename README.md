@@ -30,6 +30,7 @@
   * [`Clear-CCMCache.ps1`](scripts/Clear-CCMCache.ps1) — безопасная очистка локального кэша клиента (`ccmcache`) через COM-объект.
   * [`Invoke-CMClientActions.ps1`](scripts/Invoke-CMClientActions.ps1) — принудительный запуск основных циклов клиента SCCM (ConfigMgr) через CIM.
   * [`AutoDetect-ADTSession.ps1`](scripts/AutoDetect-ADTSession.ps1) — автоопределение метаданных MSI/EXE и заполнение `$adtSession` для PSAppDeployToolkit v4.
+  * [`New-BITSQueueBaseline.ps1`](scripts/New-BITSQueueBaseline.ps1) — развёртывание Configuration Item и Configuration Baseline для автоочистки очередей BITS от телеметрии браузеров и зависших заданий.
 
 ## 🔒 Политика безопасности и обезличивания
 
