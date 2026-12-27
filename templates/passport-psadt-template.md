@@ -6,7 +6,7 @@
 * **Наименование ПО:** `<Vendor Name> <Application Name>`
 * **Версия / Архитектура:** `<X.Y.Z> / <x64 | x86>`
 * **Тип пакета:** `Application`
-* **Формат дистрибутива:** `PSAppDeployToolkit (Deploy-Application.exe)`
+* **Формат дистрибутива:** `PSAppDeployToolkit (Invoke-AppDeployToolkit.exe)`
 * **Версия шаблона PSADT:** `<3.10.x | 4.0.x>`
 * **Владелец / Заказчик (роль):** `<Отдел / Бизнес-подразделение>`
 * **Ссылка на заявку (обезличенно):** `REQ-XXXXXX`
@@ -24,18 +24,22 @@
 * **Взаимодействие с пользователем:** `Allow users to view and interact with the program installation` *(если включен UI PSADT при залогиненном пользователе)*
 * **Максимальное время выполнения (мин):** `120`
 
-### Команды установки и удаления
+### Команды установки, удаления и восстановления
 * **Установка (Install program):**
   ```cmd
-  Deploy-Application.exe -DeploymentType "Install" -DeployMode "Interactive"
+  Invoke-AppDeployToolkit.exe -DeploymentType "Install" -DeployMode "Interactive"
   ```
   *(Примечание: при отсутствии активной сессии пользователя PSADT автоматически переключается в режим `Silent`).*
 * **Удаление (Uninstall program):**
   ```cmd
-  Deploy-Application.exe -DeploymentType "Uninstall" -DeployMode "Silent"
+  Invoke-AppDeployToolkit.exe -DeploymentType "Uninstall" -DeployMode "Silent"
+  ```
+* **Восстановление (Repair program):**
+  ```cmd
+  Invoke-AppDeployToolkit.exe -DeploymentType "Repair" -DeployMode "Interactive"
   ```
 
-## 4. Логика сценария PSADT (`Deploy-Application.ps1`)
+## 4. Логика сценария PSADT (`Invoke-AppDeployToolkit.ps1`)
 * **Pre-Installation (Подготовка):**
   * Проверка и закрытие запущенных процессов: `<process1.exe, process2.exe>` (с возможностью отложить установку `DeferTimes = 3`).
   * Проверка свободного места на диске: `<XXX MB>`.

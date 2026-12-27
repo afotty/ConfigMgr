@@ -32,7 +32,7 @@
   ```
 * **Удаление (Uninstall program):**
   ```cmd
-  msiexec /x "7z2606-x64.msi" /qn
+  msiexec /x "{23170F69-40C1-2702-2606-000001000000}" /qn
   ```
 * **Восстановление (Repair program):**
   ```cmd

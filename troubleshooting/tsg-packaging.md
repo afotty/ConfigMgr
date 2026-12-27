@@ -55,10 +55,10 @@
 
 Принудительный запуск цикла опроса политик (Machine Policy Retrieval & Evaluation Cycle):
 ```powershell
-Invoke-WMIMethod -Namespace root\ccm -Class SMS_Client -Name TriggerSchedule "{00000000-0000-0000-0000-000000000021}"
+Invoke-CimMethod -Namespace 'root\ccm' -ClassName 'SMS_Client' -MethodName 'TriggerSchedule' -Arguments @{ sScheduleID = '{00000000-0000-0000-0000-000000000021}' }
 ```
 
 Принудительный запуск цикла оценки развертывания приложений (Application Deployment Evaluation Cycle):
 ```powershell
-Invoke-WMIMethod -Namespace root\ccm -Class SMS_Client -Name TriggerSchedule "{00000000-0000-0000-0000-000000000121}"
+Invoke-CimMethod -Namespace 'root\ccm' -ClassName 'SMS_Client' -MethodName 'TriggerSchedule' -Arguments @{ sScheduleID = '{00000000-0000-0000-0000-000000000121}' }
 ```

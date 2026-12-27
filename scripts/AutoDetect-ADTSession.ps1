@@ -104,7 +104,10 @@ function Set-ADTSessionFromFiles {
     }
     else {
         $Info  = $File.VersionInfo
-        $Bytes = [System.IO.File]::ReadAllBytes($File.FullName) | Select-Object -First 2MB
+        $Fs    = [System.IO.File]::OpenRead($File.FullName)
+        $Bytes = New-Object byte[] ([Math]::Min(2MB, $Fs.Length))
+        [void]$Fs.Read($Bytes, 0, $Bytes.Length)
+        $Fs.Dispose()
         $Text  = [System.Text.Encoding]::ASCII.GetString($Bytes) + [System.Text.Encoding]::Unicode.GetString($Bytes)
 
         if ($Text -match 'Inno Setup')                            {$Type = 'InnoSetup';     $Args = '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-'}
@@ -138,7 +141,7 @@ function Set-ADTSessionFromFiles {
     $SuccessCodes = '@(' + ($Session.AppSuccessExitCodes -join ', ') + ')'
     $RebootCodes  = '@(' + ($Session.AppRebootExitCodes -join ', ') + ')'
 
-    Write-Host "`$adtSession             = @{" -ForegroundColor Cyan
+    Write-Host "`$adtSession             = @{" -F 11
     Write-Host ("    AppVendor           = '{0}'" -f $Session.AppVendor)
     Write-Host ("    AppName             = '{0}'" -f $Session.AppName)
     Write-Host ("    AppVersion          = '{0}'" -f $Session.AppVersion)
@@ -150,8 +153,8 @@ function Set-ADTSessionFromFiles {
     Write-Host ("    AppScriptVersion    = '{0}'" -f $Session.AppScriptVersion)
     Write-Host ("    AppScriptDate       = '{0}'" -f $Session.AppScriptDate)
     Write-Host ("    AppScriptAuthor     = '{0}'" -f $Session.AppScriptAuthor)
-    Write-Host "}" -ForegroundColor Cyan
-    Write-Host ("# Detected: [{0}] {1} | Args: {2}`n" -f $Session.InstallerType, $Session.InstallerFile, $Session.SilentArgs) -ForegroundColor DarkGray
+    Write-Host "}" -F 11
+    Write-Host ("# Detected: [{0}] {1} | Args: {2}`n" -f $Session.InstallerType, $Session.InstallerFile, $Session.SilentArgs) -F 8
 }
 
 function Invoke-ADTAutoUninstall {

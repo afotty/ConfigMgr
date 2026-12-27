@@ -1,4 +1,4 @@
-﻿# Runbook: Операционные стандарты SCCM (ConfigMgr) и разработка скриптов PowerShell 5.1 ISE
+# Runbook: Операционные стандарты SCCM (ConfigMgr) и разработка скриптов PowerShell 5.1 ISE
 
 Регламент безопасной эксплуатации производственной среды **SCCM (ConfigMgr)**, стандарты разработки сценариев автоматизации на PowerShell 5.1 ISE и проверенные архитектурные паттерны.
 
@@ -18,6 +18,10 @@
 ## 2. Стандарты разработки PowerShell 5.1 ISE
 
 * **Кодировка и ширина строк:** В начале скрипта задаётся `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8`. Максимальная ширина любой строки — **80–85 символов** (без горизонтального скролла в ISE).
+* **Единая шапка и подвал:** Начало с cls, проверка ConsoleHost для UTF-8, вывод User и Start; финал с End (dd.MM.yyyy HH:mm:ss).
+* **Числовые цвета консоли:** В Write-Host коды -F 0..15 (10=Green, 14=Yellow, 12=Red, 11=Cyan, 8=DarkGray).
+* **Ролевые учётные данные:** $SRVCred (<DOMAIN>\adm.<user>) для серверов, $APMCred (<DOMAIN>\loc.<user>) для АРМ.
+* **Прогресс-бар:** Stopwatch и Write-Progress со статусом '< прошло: mm:ss | осталось: mm:ss >' и закрытием -Completed.
 * **Перенос длинных команд:** Выполняется исключительно через **Splatting (`@Params`)**. Использование символов переноса строки (бэктиков `` ` ``) запрещено.
 * **Компактный синтаксис и производительность:** Используются быстрые методы коллекций `@(...).Where{...}`, `.ForEach{...}` и `[Array]::Sort()` вместо конвейерных командлетов там, где важна скорость. Фигурные скобки пишутся без пробелов внутри (`if ($Ok) {код}`).
 * **Провайдер `CMSite` и префикс `FileSystem::`:** При работе из контекста диска сайта (`<SiteCode>:`) все локальные и сетевые пути указываются с префиксом `FileSystem::` (например, `FileSystem::\\<SRV-FILESHARE>\Share\`). Внутри удалённых сессий используется `Registry::HKEY_LOCAL_MACHINE\`.
@@ -34,7 +38,7 @@
 
 ```powershell
 # 1/4 Подготовка и копирование установщика
-$Sessions = New-PSSession -ComputerName TargetServers -Credential Cred -ThrottleLimit 8 -EA 0
+$Sessions = New-PSSession -ComputerName $TargetServers -Credential $SRVCred -ThrottleLimit 8 -EA 0
 Invoke-Command -Session $Sessions -ScriptBlock {
     New-Item -Path 'C:\Windows\Temp\App_Install' -ItemType Directory -Force | Out-Null
 }
@@ -64,10 +68,10 @@ Invoke-Command @AlertParams | Out-Null
 # 3/4 Технологическое ожидание (600 сек) с прогресс-баром
 600..1 | ForEach-Object {
     $Left = [TimeSpan]::FromSeconds($_).ToString('mm\:ss')
-    Write-Progress -Activity 'Ожидание сохранения данных пользователями' -Status "Осталось: $Left" -PercentComplete ((600 - $_) / 6)
+    Write-Progress -Activity 'Ожидание' -Status "< прошло: 00:00 | осталось: $Left >" -PercentComplete ((600 - $_) / 6)
     Start-Sleep -Seconds 1
 }
-Write-Progress -Activity 'Ожидание сохранения данных пользователями' -Completed
+Write-Progress -Activity 'Ожидание' -Completed
 
 # 4/4 Завершение процессов, установка обновления и очистка временных файлов
 $InstallParams = @{

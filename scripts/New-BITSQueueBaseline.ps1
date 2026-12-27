@@ -15,8 +15,8 @@ $WarningPreference     = 'Continue'
 
 $CiName   = 'CI - BITS Queue Cleanup (Browsers Telemetry & Stale Jobs)'
 $BlName   = 'BITS Queue Cleanup Baseline'
-$DiscFile = '\\<SRV-FILESHARE>\Sources$\CI\Discovery\CI_BITS_Discovery.ps1'
-$RemFile  = '\\<SRV-FILESHARE>\Sources$\CI\Remediation\CI_BITS_Remediation.ps1'
+$DiscFile = 'FileSystem::\\<SRV-FILESHARE>\Sources$\CI\Discovery\CI_BITS_Discovery.ps1'
+$RemFile  = 'FileSystem::\\<SRV-FILESHARE>\Sources$\CI\Remediation\CI_BITS_Remediation.ps1'
 
 # 1. Создание Configuration Item (Windows OS)
 $CI = New-CMConfigurationItem -Name $CiName -CreationType WindowsOS

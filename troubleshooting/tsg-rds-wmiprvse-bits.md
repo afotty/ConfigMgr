@@ -23,7 +23,7 @@ Invoke-Command -ComputerName '<RDS_SERVER>' -ScriptBlock {
         Select-Object ThreadsPerHost, MemoryPerHost, MemoryAllHosts, HandlesPerHost, ProcessLimitAllHosts
 
     # 2. Количество экземпляров SCNotification и проверка загрузки DLL СКЗИ в WmiPrvSE:
-    Write-Host "Экземпляров SCNotification: @(Get-Process SCNotification -EA 0).Count"
+    Write-Host "Экземпляров SCNotification: $(@(Get-Process SCNotification -EA 0).Count)"
     Get-Process wmiprvse -EA 0 | ForEach-Object {
         $CryptoDlls = $_.Modules | Where-Object { $_.FileName -match 'Crypto Pro' }
         [PSCustomObject]@{

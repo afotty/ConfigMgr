@@ -65,7 +65,7 @@ Configuration Baseline объединяет один или несколько �
 Чтобы проверить отработку базовой линии без ожидания планового цикла:
 
 1. На тестовом клиенте откройте **Панель управления (Control Panel) -> Configuration Manager**.
-2. На вкладке **Actions** запустите **Machine Policy Retrieval & Evaluation Cycle** (или вызовите WMI-триггер `{00000000-0000-0000-0000-000000000021}`), чтобы клиент получил политику.
+2. На вкладке **Actions** запустите **Machine Policy Retrieval & Evaluation Cycle** (или вызовите CIM-триггер `{00000000-0000-0000-0000-000000000021}`), чтобы клиент получил политику.
 3. Перейдите на вкладку **Configurations**, выделите назначенный **Configuration Baseline** и нажмите кнопку **Evaluate** (Оценить).
 4. **Диагностика по логам клиента (`C:\Windows\CCM\Logs\`):**
    * `DCMReporting.log` / `DCMAgent.log` / `CIAgent.log` — загрузка политики базовой линии, оценка `Discovery Script` и запуск `Remediation Script`.

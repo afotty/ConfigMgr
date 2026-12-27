@@ -18,14 +18,14 @@ $MinVersion        = [version]'1.0.0.0'
 # -------------------------------------------------------
 
 $UninstallPaths = @(
-    'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*',
-    'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
+    'Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*',
+    'Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
 )
 
 $DetectedApp = Get-ItemProperty -Path $UninstallPaths | Where-Object {
     $_.DisplayName -like $TargetDisplayName -and
     $_.DisplayVersion -and
-    ([version]($_.DisplayVersion -replace '[^0-9\.]', '') -ge $MinVersion)
+    (($_.DisplayVersion -replace '[^0-9\.]', '').Trim('.') -match '^\d+(\.\d+){1,3}$') -and ([version]($_.DisplayVersion -replace '[^0-9\.]', '').Trim('.') -ge $MinVersion)
 } | Select-Object -First 1
 
 if ($DetectedApp) {
