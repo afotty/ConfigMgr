@@ -107,3 +107,10 @@ Remove-PSSession $Sessions
 
 * **Перезагрузка узла через RPC:** `shutdown.exe /r /f /t 0 /m \\<SERVER>`
 * **Перенос корневых (`Root`) и промежуточных (`CA`) сертификатов:** При сбоях проверки цифровой подписи инсталляторов (например, код `402` или `MSI 1603`) с эталонного сервера извлекается полная цепь доверия (`System.Security.Cryptography.X509Certificates.X509Chain`) и записывается через `StdRegProv.CreateKey` + `SetBinaryValue` в ветки `SOFTWARE\Microsoft\SystemCertificates\Root\Certificates\<Thumbprint>` и `CA\Certificates\<Thumbprint>` с системным заголовком Blob (`uint32 32`, `uint32 1`, `uint32 RawData.Length`, `byte[] RawData`).
+## Чек-лист самоконтроля перед выводом PowerShell-кода (Strict Code Gate)
+* **Запрет бэк-тиков (`) для переноса строк:** Перенос выполняется только через Splatting (@Params) либо после конвейера (|) или запятой (,).
+* **Стиль однострочных if:** Только без пробелов внутри фигурных скобок: if (cond) {$Var = 'val'}; однострочные if/else запрещены (задавать дефолт переменной до if).
+* **Короткие алиасы вывода:** Использовать строго ft -a, fl *, ogv (полные Format-Table и Out-GridView запрещены).
+* **Имена свойств для ogv:** Запрещены точки (.) в именах полей PSCustomObject (иначе ogv отображает пустой столбец).
+* **Параллельный WinRM-опрос:** Использовать нативный Invoke-Command -ComputerName $Names -Credential $SRVCred вместо RunspacePool; DNS резолвить до вызова Invoke-Command.
+* **Таймер ожидания:** Вызывать Write-Progress через Splatting @ProgParams со статусом "< прошло: mm:ss | осталось: mm:ss >".
