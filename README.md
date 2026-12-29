@@ -32,6 +32,11 @@
   * [`AutoDetect-ADTSession.ps1`](scripts/AutoDetect-ADTSession.ps1) — автоопределение метаданных MSI/EXE и заполнение `$adtSession` для PSAppDeployToolkit v4.
   * [`New-BITSQueueBaseline.ps1`](scripts/New-BITSQueueBaseline.ps1) — развёртывание Configuration Item и Configuration Baseline для автоочистки очередей BITS от телеметрии браузеров и зависших заданий.
 
+- **reference/** — полные эталонные справочники командлетов и CIM/WMI-классов ConfigMgr 2603:
+
+    - `cm2603-cmdlets.md` — полный справочник командлетов модуля ConfigurationManager и их синтаксис.
+    - `cm2603-wmi-classes.md` — справочник пространств имён, свойств и методов CIM/WMI (SMS Provider и клиент).
+
 ## 🔒 Политика безопасности и обезличивания
 
 Репозиторий является **публичным (`Public`)**. Перед публикацией любых материалов проводится обязательная санитизация данных. Запрещено размещать:
