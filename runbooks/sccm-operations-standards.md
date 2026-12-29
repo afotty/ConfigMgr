@@ -115,6 +115,7 @@ Remove-PSSession $Sessions
 * **Параллельный WinRM-опрос:** Использовать нативный Invoke-Command -ComputerName $Names -Credential $SRVCred вместо RunspacePool; DNS резолвить до вызова Invoke-Command.
 * **Таймер ожидания:** Вызывать Write-Progress через Splatting @ProgParams со статусом "< прошло: mm:ss | осталось: mm:ss >".
 ## Контекст среды и паттерны диагностики (ConfigMgr 2603)
+* **Обязательная сверка с `reference/` перед написанием кода (Правило №0):** Запрещено использовать имена командлетов, параметров, классов WMI/CIM (`root\SMS\site_<SiteCode>`, `root\ccm*`) и их свойств без предварительной проверки по эталонным справочникам `reference/cm2603-cmdlets.md` и `reference/cm2603-wmi-classes.md` (или `Get-CimClass` / `Get-Command -Syntax`, если справочник недоступен). Для получения состава коллекции использовать `SMS_FullCollectionMembership` (свойства `CollectionID`, `ResourceID`, `Name`, `IsClient`), а не динамические классы `SMS_CM_RES_COLL_*`.
 
 * **Версия и роль сайта:** Primary Site (ConfigMgr 2603), при старте ISE модуль загружается автоматически и переключает контекст на диск `<SiteCode>:`.
 * **Переменные окружения на Site Server:** Для путей к логам и каталогу установки использовать `$env:SMS_LOG_PATH` и `$env:sccm` вместо хардкода путей.
