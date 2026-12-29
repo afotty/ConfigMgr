@@ -1,4 +1,4 @@
-﻿<#
+<#
 
 .SYNOPSIS
 PSAppDeployToolkit - This script performs the installation or uninstallation of an application(s).
@@ -97,7 +97,7 @@ $adtSession             = @{
     AppRebootExitCodes  = @(1641, 3010)
     AppScriptVersion    = '1.0.0'
     AppScriptDate = '2026-12-21'
-    AppScriptAuthor     = 'adm.fotyanov.av'
+    AppScriptAuthor     = '<ADMIN_USER>'
 }
 
 function Install-ADTDeployment
