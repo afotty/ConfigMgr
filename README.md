@@ -31,6 +31,7 @@
   * [`Invoke-CMClientActions.ps1`](scripts/Invoke-CMClientActions.ps1) — принудительный запуск основных циклов клиента SCCM (ConfigMgr) через CIM.
   * [`AutoDetect-ADTSession.ps1`](scripts/AutoDetect-ADTSession.ps1) — автоопределение метаданных MSI/EXE и заполнение `$adtSession` для PSAppDeployToolkit v4.
   * [`New-BITSQueueBaseline.ps1`](scripts/New-BITSQueueBaseline.ps1) — развёртывание Configuration Item и Configuration Baseline для автоочистки очередей BITS от телеметрии браузеров и зависших заданий.
+    - `Get-CMRunbookStandards.ps1` — загрузка актуального стандарта из GitHub в буфер обмена (с обходом прокси и Tls12).
 
 - **reference/** — полные эталонные справочники командлетов и CIM/WMI-классов ConfigMgr 2603:
 
