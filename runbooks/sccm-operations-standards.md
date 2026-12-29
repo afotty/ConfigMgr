@@ -114,3 +114,11 @@ Remove-PSSession $Sessions
 * **Имена свойств для ogv:** Запрещены точки (.) в именах полей PSCustomObject (иначе ogv отображает пустой столбец).
 * **Параллельный WinRM-опрос:** Использовать нативный Invoke-Command -ComputerName $Names -Credential $SRVCred вместо RunspacePool; DNS резолвить до вызова Invoke-Command.
 * **Таймер ожидания:** Вызывать Write-Progress через Splatting @ProgParams со статусом "< прошло: mm:ss | осталось: mm:ss >".
+## Контекст среды и паттерны диагностики (ConfigMgr 2603)
+
+* **Версия и роль сайта:** Primary Site (ConfigMgr 2603), при старте ISE модуль загружается автоматически и переключает контекст на диск `<SiteCode>:`.
+* **Переменные окружения на Site Server:** Для путей к логам и каталогу установки использовать `$env:SMS_LOG_PATH` и `$env:sccm` вместо хардкода путей.
+* **SMB-шары при протухшем тикете:** При длинной RDP-сессии Kerberos-тикет на внешние шары может протухать (`Account restrictions`) — перед записью проверять `Test-Path` и при необходимости монтировать временный `New-PSDrive` с `Get-Credential`.
+* **Кэш клиента (ccmcache):** В `SMS_G_System_LOGICAL_DISK` значения `Size` и `FreeSpace` хранятся в МБ. Ограничение `min(MaxMB, % диска)` и суточный `Minimum duration` (1440 мин) блокируют установку крупных пакетов (4–8 ГБ); условная очистка выполняется через COM-объект `UIResource.UIResourceMgr` (`DeleteCacheElementEx`).
+* **Инвентаризация MS Edge на Windows 11:** Встроенный необновлённый Edge (`msedge.exe` 151.x–153.x) присутствует на диске, но не создаёт запись `Microsoft Edge` в ветке `Uninstall` (`SMS_G_System_INSTALLED_SOFTWARE`), пока не пройдёт обновление через SUP/WSUS или MSI.
+* **Диагностика ADR (0x87D20417):** При падении загрузки в ADR проверять `ruleengine.log` и `PatchDownloader.log` в `$env:SMS_LOG_PATH` (и `C:\Windows\Temp\PatchDownloader.log`).
