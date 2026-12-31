@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://sitemaps.org">
+  <url><loc>https://github.io/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://github.io/README.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://github.io/examples/Invoke-AppDeployToolkit-office2024.ps1</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://github.io/examples/ms-office-2024-proplus-psadt.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://github.io/examples/passport-7zip-x64.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://github.io/examples/passport-powerbi-desktop.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://github.io/examples/passport-winrar-x64.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://github.io/examples/passport-yandex-browser-psadt.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://github.io/reference/cm2603-cmdlets.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://github.io/reference/cm2603-wmi-classes.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://github.io/runbooks/compliance-baseline-deployment.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://github.io/runbooks/office-2024-ltsc-offline-update.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://github.io/runbooks/oob-updates-wsus-import.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://github.io/runbooks/runbook-sccm.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://github.io/runbooks/sccm-operations-standards.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://github.io/scripts/AutoDetect-ADTSession.ps1</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://github.io/scripts/Clear-CCMCache.ps1</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://github.io/scripts/Detect-Application.ps1</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://github.io/scripts/Get-CMRunbookStandards.ps1</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://github.io/scripts/Invoke-CMClientActions.ps1</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://github.io/scripts/New-BITSQueueBaseline.ps1</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://github.io/templates/passport-psadt-template.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://github.io/templates/passport-template.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://github.io/troubleshooting/tsg-packaging.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://github.io/troubleshooting/tsg-rds-wmiprvse-bits.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://github.io/troubleshooting/tsg-ssrs-exchange-smtp.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://github.io/troubleshooting/tsg-state-system-error-620.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://github.io/troubleshooting/tsg-updates-inprogress-error.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://github.io/troubleshooting/tsg-updates-unknown.html</loc><lastmod>2026-12-31</lastmod></url>
+</urlset>
